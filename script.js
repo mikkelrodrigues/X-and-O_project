@@ -31,6 +31,7 @@ const disableBoxes = () => {
 }
 
 const resetGame = () => {
+    turn = true;
     enableBoxes();
     count = 0;
     para.innerText = "";
@@ -42,6 +43,41 @@ const gameDraw = () => {
     gameOver();
 }
 
+
+
+const computerMove = () => {
+  
+    let availableBoxes = [];
+    boxes.forEach((box, index) => {
+        if (box.innerText === "") {
+            availableBoxes.push(index);
+        }
+    });
+
+   
+    if (availableBoxes.length > 0) {
+        let randomIndex = Math.floor(Math.random() * availableBoxes.length);
+        let computerBoxIndex = availableBoxes[randomIndex];
+        let computerBox = boxes[computerBoxIndex];
+
+        computerBox.innerText = "X";
+        computerBox.style.color = "red";
+        computerBox.disabled = true;
+
+        count++;
+
+        
+        let isWinner = checkWinner();
+        if (count === 9 && !isWinner) {
+            gameDraw();
+        } else {
+            
+            turn = true;
+        }
+    }
+};
+
+
 let resetBtn = document.querySelector("#resetBtn");
 resetBtn.addEventListener("click", resetGame);
 
@@ -51,25 +87,30 @@ box.addEventListener("click", () =>{
         box.innerText = "O";
         box.style.color = "blue";
         turn = false;
-    }
-    else{
-        box.innerText = "X";
-        box.style.color = "red";
-        turn = true;
-    }
+    
+    // else{
+    //     box.innerText = "X";
+    //     box.style.color = "red";
+    //     turn = true;
+    // }
     box.disabled = true;
     count++;
     let isWinner = checkWinner();
     if(count===9 && !isWinner){
         gameDraw();
     }
-  })
+    else if (!isWinner) {
+               
+                setTimeout(computerMove, 500); 
+            }
+  }
+})
 })
 
 
 
 let checkWinner = () =>{
-
+let WinnerFound = false;
     for(let pattern of winPatterns){
         let pos1val = boxes[pattern[0]].innerText;
         let pos2val = boxes[pattern[1]].innerText;
@@ -80,10 +121,13 @@ let checkWinner = () =>{
             para.innerText = `THE WINNER IS ${pos1val} 🎉`;
             disableBoxes();
             gameOver();
+            WinnerFound = true;
+            return true;
            
         }
       }
     }
+    return false;
 }
 
 let container = document.querySelector(".container")
